@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2학년 5반 심화 탐구 프로젝트 | 심화 보고서 양식</title>
+
+    <!-- Tailwind CSS, Font Awesome, Pretendard Font -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* =========================================================
+           기본 화면 스타일
+           ========================================================= */
+        body {
+            background-color: #eef2f6;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 22px 22px;
+            color: #1e293b;
+            font-family: 'Pretendard Variable', 'Pretendard', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 보고서 시트 */
+        .doc-sheet {
+            width: 100%;
+            max-width: 210mm;
+            background: #ffffff;
+            box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.14);
+            border: 1px solid #e2e8f0;
+            box-sizing: border-box;
+        }
+
+        /* 입력 필드 포커스 디자인 */
+        .report-input, .report-textarea {
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .report-input:focus, .report-textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        /* 인쇄 시 textarea 잘림 방지를 위한 미러 블록 (화면에서는 숨김) */
+        .print-mirror {
+            display: none;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* 토스트 등장 애니메이션 */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-toast {
+            animation: slideIn 0.25s ease-out forwards;
+        }
+
+        /* =========================================================
+           인쇄 전용 스타일 (@media print)
+           - @page size/margin 규칙을 생략하여 브라우저 인쇄 창에서
+             용지 크기·방향·여백·배율(%)을 자유롭게 조절할 수 있습니다.
+           ========================================================= */
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                background-image: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                min-height: auto !important;
+            }
+            main {
+                max-width: none !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .doc-sheet {
+                width: 100% !important;
+                max-width: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            /* textarea 대신 미러 블록을 출력해 내용 잘림·스크롤바 원천 차단 */
+            .report-textarea {
+                display: none !important;
+            }
+            .print-mirror {
+                display: block !important;
+            }
+            /* 입력창 테두리를 깔끔한 인쇄용 선으로 정리 */
+            .report-input {
+                border: none !important;
+                border-bottom: 1px solid #cbd5e1 !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                padding-left: 2px !important;
+                padding-right: 2px !important;
+            }
+            .avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased pb-16">
+
+    <!-- 토스트 알림 컨테이너 (alert 대체) -->
+    <div id="toast-container" class="no-print fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- =================================================================
+         상단 고정 컨트롤 바 (화면 전용, 인쇄 시 숨김)
+         ================================================================= -->
+    <nav class="no-print sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- 좌측: 3개 분리 도구 간 이동 링크 -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                <a href="deep_inquiry_guide.html" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-bullhorn"></i> 활동 안내문
+                </a>
+                <span class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black bg-white text-indigo-600 shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-pen"></i> 심화 보고서 양식
+                </span>
+                <a href="deep_inquiry_poster_guide.html" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-500 hover:text-slate-800 hover:bg-white/60 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-palette"></i> 포스터·인포그래픽 가이드
+                </a>
+            </div>
+
+            <!-- 우측: 보고서 전용 액션 버튼 -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="fillSampleReport()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition-colors flex items-center gap-1.5" title="수업 안내용 예시 데이터 채우기">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 예시 보기
+                </button>
+                <button type="button" onclick="copyReportText()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition-colors flex items-center gap-1.5" title="작성한 보고서를 텍스트로 복사">
+                    <i class="fa-regular fa-copy"></i> 텍스트 복사
+                </button>
+                <button type="button" onclick="openClearModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition-colors flex items-center gap-1.5" title="빈 양식으로 초기화">
+                    <i class="fa-solid fa-eraser"></i> 빈 양식
+                </button>
+                <button type="button" onclick="handlePrint()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-black shadow-sm transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-print"></i> 보고서 인쇄 / PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- 인쇄 창 비율 조절 안내 팁 -->
+        <div class="border-t border-slate-100 bg-slate-50/90">
+            <div class="max-w-5xl mx-auto px-4 py-1.5 text-[11px] sm:text-xs font-semibold text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info text-indigo-500 shrink-0"></i>
+                    <span>인쇄 창의 <strong>[설정 더보기]</strong>에서 <strong>용지 크기 · 여백 · 배율(맞춤설정 %)</strong>을 직접 조절하고, <strong>[배경 그래픽]</strong>을 체크해 PDF로 저장하세요.</span>
+                </span>
+                <span id="autosave-indicator" class="text-[11px] font-bold text-indigo-600 bg-white px-2.5 py-0.5 rounded-full border border-indigo-200 shrink-0">
+                    자동 저장됨
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- =================================================================
+         메인 심화 탐구 보고서 양식 시트
+         ================================================================= -->
+    <main class="max-w-5xl mx-auto px-3 sm:px-6 pt-6 flex flex-col items-center">
+        <article class="doc-sheet rounded-3xl p-6 sm:p-10 flex flex-col gap-5">
+
+            <!-- 화면 전용 안내 배너 (인쇄 시 숨김) -->
+            <div class="no-print bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-900 font-semibold">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-indigo-500 text-sm shrink-0"></i>
+                    <span>보고서 완성 후 <strong>[보고서 인쇄 / PDF]</strong>로 저장하고, 자율 제작한 세로형 포스터·인포그래픽과 함께 <strong>리로스쿨 [활동보고서]에 팀원 전원 개별 제출</strong>하세요. (마감: <strong>12. 27. 일 24:00</strong>)</span>
+                </div>
+            </div>
+
+            <!-- 1. 보고서 타이틀 헤더 -->
+            <header class="border-b-2 border-slate-900 pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div>
+                    <div class="text-[11px] font-extrabold tracking-widest text-indigo-600 uppercase">2026학년도 2학년 5반 학기말 자율·진로 심화 프로젝트</div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-0.5">심화 탐구 보고서</h1>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                    <label for="rep-date" class="shrink-0">작성일:</label>
+                    <input type="text" id="rep-date" class="report-input w-32 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 font-bold text-center" placeholder="2026. 12.   ." oninput="handleReportChange()">
+                </div>
+            </header>
+
+            <!-- 2. 기본 정보 테이블 (트랙 · 참여 형태 · 키워드 · 주제 · 요약) -->
+            <section class="rounded-2xl border border-slate-300 overflow-hidden avoid-break">
+                <!-- 트랙 선택 행 -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-200">
+                    <div class="sm:col-span-2 bg-slate-100 px-3 py-2.5 text-xs font-black text-slate-700 flex items-center border-b sm:border-b-0 sm:border-r border-slate-200">
+                        선택 트랙<br class="hidden sm:inline"> (택 1)
+                    </div>
+                    <div class="sm:col-span-10 p-2.5 flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-bold text-slate-700">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-emerald-50 has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-400 has-[:checked]:text-emerald-800 transition-colors">
+                            <input type="radio" name="rep-track" value="트랙 1: 탄소중립 실천 심화" class="accent-emerald-600" onchange="handleReportChange()">
+                            <span>트랙 1. 탄소중립 심화</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-indigo-50 has-[:checked]:bg-indigo-50 has-[:checked]:border-indigo-400 has-[:checked]:text-indigo-800 transition-colors">
+                            <input type="radio" name="rep-track" value="트랙 2: 진로 융합 심화" class="accent-indigo-600" onchange="handleReportChange()">
+                            <span>트랙 2. 진로 융합 심화</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-violet-50 has-[:checked]:bg-violet-50 has-[:checked]:border-violet-400 has-[:checked]:text-violet-800 transition-colors">
+                            <input type="radio" name="rep-track" value="트랙 3: 탄소중립 × 진로 융합" class="accent-violet-600" onchange="handleReportChange()">
+                            <span>트랙 3. 탄소중립 × 진로 융합</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 참여 형태 & 핵심 키워드 행 -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-200">
+                    <div class="sm:col-span-2 bg-slate-100 px-3 py-2.5 text-xs font-black text-slate-700 flex items-center border-b sm:border-b-0 sm:border-r border-slate-200">
+                        참여 형태
+                    </div>
+                    <div class="sm:col-span-4 px-3 py-2 flex items-center gap-2 border-b sm:border-b-0 sm:border-r border-slate-200">
+                        <span id="rep-team-type-badge" class="text-xs font-black px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">팀 (2명)</span>
+                        <span class="text-[11px] font-semibold text-slate-400">1~4명 자유 구성</span>
+                    </div>
+                    <div class="sm:col-span-2 bg-slate-100 px-3 py-2.5 text-xs font-black text-slate-700 flex items-center border-b sm:border-b-0 sm:border-r border-slate-200">
+                        핵심 키워드<br class="hidden sm:inline"> (3개)
+                    </div>
+                    <div class="sm:col-span-4 px-3 py-2 flex items-center">
+                        <input type="text" id="rep-keywords" class="report-input w-full px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-violet-700" placeholder="예: #그린급식 #탄소정량화 #AI예측" oninput="handleReportChange()">
+                    </div>
+                </div>
+
+                <!-- 심화 탐구 주제 행 -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 border-b border-slate-200">
+                    <div class="sm:col-span-2 bg-slate-100 px-3 py-3 text-xs font-black text-slate-700 flex items-center border-b sm:border-b-0 sm:border-r border-slate-200">
+                        심화 탐구<br class="hidden sm:inline"> 주제
+                    </div>
+                    <div class="sm:col-span-10 p-2.5">
+                        <input type="text" id="rep-title" class="report-input w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm sm:text-base font-black text-slate-900" placeholder="보고서와 포스터의 메인 제목으로 쓰일 구체적인 심화 탐구 주제를 입력하세요." oninput="handleReportChange()">
+                    </div>
+                </div>
+
+                <!-- 핵심 한 줄 결론 행 -->
+                <div class="grid grid-cols-1 sm:grid-cols-12">
+                    <div class="sm:col-span-2 bg-violet-50 px-3 py-2.5 text-xs font-black text-violet-800 flex items-center border-b sm:border-b-0 sm:border-r border-slate-200">
+                        핵심<br class="hidden sm:inline"> 한 줄 결론
+                    </div>
+                    <div class="sm:col-span-10 p-2.5 bg-violet-50/20">
+                        <textarea id="rep-summary" rows="2" class="report-textarea w-full px-3 py-2 rounded-xl border border-violet-200 bg-white text-xs sm:text-sm font-semibold leading-relaxed text-slate-800 resize-none" placeholder="포스터·인포그래픽의 핵심 메시지가 될 우리 팀(또는 개인)의 발견과 결론을 1~2문장으로 압축해 작성하세요." oninput="syncMirror(this); handleReportChange();"></textarea>
+                        <div id="mirror-rep-summary" class="print-mirror w-full min-h-[36px] px-2 py-1.5 rounded-lg border border-violet-200 bg-white text-xs font-semibold leading-relaxed text-slate-800"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 섹션 Ⅰ: 기존 프로젝트 요약 및 한계점 진단 -->
+            <section class="avoid-break">
+                <h2 class="text-sm font-black text-slate-900 mb-1.5 flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-xs">Ⅰ</span>
+                    기존 프로젝트 핵심 요약 및 한계점 진단
+                    <span class="text-[11px] font-semibold text-slate-400">(1차 활동의 결론과 당시 아쉬웠던 점 1~2가지)</span>
+                </h2>
+                <textarea id="rep-review" rows="3" class="report-textarea w-full p-3 rounded-xl border border-slate-300 bg-slate-50/70 text-xs sm:text-sm leading-relaxed text-slate-800 resize-none" placeholder="예: 기존 프로젝트에서는 ○○을 주장했으나, 실제 데이터를 통한 검증이 부족했고 현실 적용 방안이 추상적이었다는 한계가 있었습니다." oninput="syncMirror(this); handleReportChange();"></textarea>
+                <div id="mirror-rep-review" class="print-mirror w-full min-h-[58px] p-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed text-slate-800"></div>
+            </section>
+
+            <!-- 4. 섹션 Ⅱ: 확장된 심화 탐구 질문 -->
+            <section class="avoid-break">
+                <h2 class="text-sm font-black text-slate-900 mb-1.5 flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-indigo-600 text-white text-xs">Ⅱ</span>
+                    새롭게 설정한 심화 탐구 질문
+                    <span class="text-[11px] font-semibold text-slate-400">(한계를 극복하기 위해 던진 핵심 질문 1~2문장)</span>
+                </h2>
+                <textarea id="rep-question" rows="2" class="report-textarea w-full p-3 rounded-xl border border-indigo-200 bg-indigo-50/40 text-xs sm:text-sm font-bold leading-relaxed text-slate-900 resize-none" placeholder="예: '우리 학교 급식 잔반 데이터를 기반으로 메뉴별 탄소 배출량을 정량화하고, AI 수요 예측과 인센티브 제도를 결합하면 잔반을 얼마나 줄일 수 있을까?'" oninput="syncMirror(this); handleReportChange();"></textarea>
+                <div id="mirror-rep-question" class="print-mirror w-full min-h-[42px] p-2.5 rounded-xl border border-indigo-300 bg-indigo-50/30 text-xs font-bold leading-relaxed text-slate-900"></div>
+            </section>
+
+            <!-- 5. 섹션 Ⅲ: 개인별 심화 탐구 내용 및 추가 근거 (1~4명 동적 블록) -->
+            <section>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs">Ⅲ</span>
+                        개인별 심화 탐구 내용 및 추가 근거
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">★ 생기부 개별 기록 핵심</span>
+                    </h2>
+
+                    <!-- 인원 추가/조정 버튼 (인쇄 시 숨김) -->
+                    <div class="no-print flex items-center gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-500 mr-1">참여 인원: <strong id="member-count-label" class="text-indigo-600">2</strong>명 / 최대 4명</span>
+                        <button type="button" id="btn-add-member" onclick="addMemberCard()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-plus"></i> 팀원 칸 추가
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 개인별 탐구 카드 컨테이너 -->
+                <div id="members-list" class="flex flex-col gap-3">
+                    <!-- JS로 1~4명 카드 동적 렌더링 -->
+                </div>
+            </section>
+
+            <!-- 6. 섹션 Ⅳ: 업그레이드된 결론 및 실천 제언 -->
+            <section class="avoid-break">
+                <h2 class="text-sm font-black text-slate-900 mb-1.5 flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-violet-600 text-white text-xs">Ⅳ</span>
+                    업그레이드된 최종 결론 및 실천 제언
+                    <span class="text-[11px] font-semibold text-slate-400">(1차 결과물 대비 보완·구체화된 해법과 기대 효과)</span>
+                </h2>
+                <textarea id="rep-conclusion" rows="3" class="report-textarea w-full p-3 rounded-xl border border-slate-300 bg-slate-50/70 text-xs sm:text-sm leading-relaxed text-slate-800 resize-none" placeholder="개별 심화 탐구 결과를 종합하여 도출한 최종 결론과 현실적인 제안 내용을 정리해 주세요." oninput="syncMirror(this); handleReportChange();"></textarea>
+                <div id="mirror-rep-conclusion" class="print-mirror w-full min-h-[58px] p-2.5 rounded-xl border border-slate-300 text-xs leading-relaxed text-slate-800"></div>
+            </section>
+
+            <!-- 7. 섹션 Ⅴ: 탐구 마무리 3줄 성찰 -->
+            <section class="avoid-break rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/60 p-4">
+                <h2 class="text-sm font-black text-slate-800 mb-1.5 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-fancy text-amber-500"></i>
+                    Ⅴ. 탐구 마무리 3줄 성찰
+                    <span class="text-[11px] font-bold text-slate-500">(보고서 제출 전 작성)</span>
+                </h2>
+                <textarea id="rep-reflection" rows="3" class="report-textarea w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm leading-relaxed text-slate-800 resize-none" placeholder="① 1차 프로젝트 대비 새롭게 성장하거나 달라진 시각  ② 탐구 과정에서 남은 의문·아쉬운 점  ③ 3학년 진로·교과 활동으로 이어가고 싶은 점" oninput="syncMirror(this); handleReportChange();"></textarea>
+                <div id="mirror-rep-reflection" class="print-mirror w-full min-h-[56px] p-2 rounded-lg border border-slate-200 bg-white text-xs leading-relaxed text-slate-800"></div>
+            </section>
+
+        </article>
+    </main>
+
+    <!-- =================================================================
+         빈 양식 초기화 확인 모달 (confirm 대체)
+         ================================================================= -->
+    <div id="clear-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-slate-100 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-eraser"></i>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-1.5">빈 보고서 양식으로 비울까요?</h3>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium mb-5 leading-relaxed">
+                작성된 내용을 모두 지우고 깨끗한 빈 양식으로 초기화합니다.<br>
+                (인쇄용 빈 활동지가 필요할 때 유용합니다)
+            </p>
+            <div class="flex items-center justify-center gap-2 mb-4 text-xs font-bold text-slate-600">
+                <span>빈 팀원 칸 수:</span>
+                <select id="blank-member-count" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-black text-slate-800">
+                    <option value="1">1명 (개인용)</option>
+                    <option value="2" selected>2명 (2인 팀)</option>
+                    <option value="3">3명 (3인 팀)</option>
+                    <option value="4">4명 (4인 팀)</option>
+                </select>
+            </div>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeClearModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm transition-colors">취소</button>
+                <button type="button" onclick="confirmClearReport()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-sm shadow-md transition-colors">비우기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =================================================================
+           1. 전역 상수 및 상태 관리 (포스터 가이드 도구와 동일 키 공유)
+           ================================================================= */
+        const STORAGE_KEY = 'class205_deep_inquiry_report_v2';
+        let autosaveTimer = null;
+
+        function createEmptyMember() {
+            return {
+                studentId: '',
+                name: '',
+                career: '',
+                topic: '',
+                evidence: '',
+                detail: ''
+            };
+        }
+
+        function createEmptyState(memberCount = 2) {
+            const count = Math.min(4, Math.max(1, Number(memberCount) || 2));
+            const members = [];
+            for (let i = 0; i < count; i++) {
+                members.push(createEmptyMember());
+            }
+            return {
+                date: '2026. 12. 21.',
+                track: '트랙 1: 탄소중립 실천 심화',
+                keywords: '',
+                title: '',
+                summary: '',
+                review: '',
+                question: '',
+                members,
+                conclusion: '',
+                reflection: ''
+            };
+        }
+
+        let reportState = createEmptyState(2);
+
+        /* =================================================================
+           2. 유틸리티 (HTML 이스케이프, 토스트 알림, 클립보드 복사)
+           ================================================================= */
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const palette = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-900 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${palette[type] || palette.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2 animate-toast`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 2600);
+        }
+
+        // iFrame 환경 호환을 위한 document.execCommand('copy') 기반 복사
+        function copyTextToClipboard(text, successMsg = '클립보드에 복사되었습니다!') {
+            try {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = text;
+                tempArea.setAttribute('readonly', '');
+                tempArea.style.position = 'fixed';
+                tempArea.style.top = '-9999px';
+                tempArea.style.left = '-9999px';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                tempArea.setSelectionRange(0, tempArea.value.length);
+
+                const ok = document.execCommand('copy');
+                document.body.removeChild(tempArea);
+
+                if (ok) {
+                    showToast(successMsg, 'success');
+                } else {
+                    showToast('복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.', 'error');
+                }
+            } catch (err) {
+                console.error('클립보드 복사 오류:', err);
+                showToast('복사 중 오류가 발생했습니다.', 'error');
+            }
+        }
+
+        /* =================================================================
+           3. 인쇄 전 미러 동기화 (브라우저 인쇄 창 비율 조절 호환)
+           ================================================================= */
+        function syncMirror(textareaEl) {
+            if (!textareaEl || !textareaEl.id) return;
+            const mirrorEl = document.getElementById(`mirror-${textareaEl.id}`);
+            if (mirrorEl) {
+                mirrorEl.textContent = textareaEl.value || '';
+            }
+        }
+
+        function syncAllMirrors() {
+            document.querySelectorAll('.report-textarea').forEach((el) => {
+                syncMirror(el);
+            });
+        }
+
+        function handlePrint() {
+            syncAllMirrors();
+            window.print();
+        }
+
+        window.addEventListener('beforeprint', syncAllMirrors);
+
+        /* =================================================================
+           4. 로컬 저장 / 불러오기 / DOM 동기화
+           ================================================================= */
+        function loadReportState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.members) && parsed.members.length >= 1) {
+                        reportState = {
+                            ...createEmptyState(parsed.members.length),
+                            ...parsed,
+                            members: parsed.members.slice(0, 4).map((m) => ({
+                                ...createEmptyMember(),
+                                ...m
+                            }))
+                        };
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('저장된 보고서 로드 실패:', err);
+            }
+            reportState = createEmptyState(2);
+        }
+
+        function saveReportState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(reportState));
+                const badge = document.getElementById('autosave-indicator');
+                if (badge) {
+                    badge.textContent = '저장 중...';
+                    if (autosaveTimer) clearTimeout(autosaveTimer);
+                    autosaveTimer = setTimeout(() => {
+                        badge.textContent = '자동 저장됨';
+                    }, 350);
+                }
+            } catch (err) {
+                console.warn('보고서 자동 저장 실패:', err);
+            }
+        }
+
+        function syncStateFromDOM() {
+            const dateEl = document.getElementById('rep-date');
+            const checkedTrack = document.querySelector('input[name="rep-track"]:checked');
+            const keywordsEl = document.getElementById('rep-keywords');
+            const titleEl = document.getElementById('rep-title');
+            const summaryEl = document.getElementById('rep-summary');
+            const reviewEl = document.getElementById('rep-review');
+            const questionEl = document.getElementById('rep-question');
+            const conclusionEl = document.getElementById('rep-conclusion');
+            const reflectionEl = document.getElementById('rep-reflection');
+
+            if (dateEl) reportState.date = dateEl.value;
+            if (checkedTrack) reportState.track = checkedTrack.value;
+            if (keywordsEl) reportState.keywords = keywordsEl.value;
+            if (titleEl) reportState.title = titleEl.value;
+            if (summaryEl) reportState.summary = summaryEl.value;
+            if (reviewEl) reportState.review = reviewEl.value;
+            if (questionEl) reportState.question = questionEl.value;
+            if (conclusionEl) reportState.conclusion = conclusionEl.value;
+            if (reflectionEl) reportState.reflection = reflectionEl.value;
+        }
+
+        function handleReportChange() {
+            syncStateFromDOM();
+            saveReportState();
+        }
+
+        /* =================================================================
+           5. 보고서 폼 및 개인별 심화 파트 카드 (1~4명) 렌더링
+           ================================================================= */
+        function renderReportForm() {
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val || '';
+            };
+
+            setVal('rep-date', reportState.date);
+            setVal('rep-keywords', reportState.keywords);
+            setVal('rep-title', reportState.title);
+            setVal('rep-summary', reportState.summary);
+            setVal('rep-review', reportState.review);
+            setVal('rep-question', reportState.question);
+            setVal('rep-conclusion', reportState.conclusion);
+            setVal('rep-reflection', reportState.reflection);
+
+            const trackRadios = document.querySelectorAll('input[name="rep-track"]');
+            let matched = false;
+            trackRadios.forEach((radio) => {
+                if (radio.value === reportState.track) {
+                    radio.checked = true;
+                    matched = true;
+                } else {
+                    radio.checked = false;
+                }
+            });
+            if (!matched && trackRadios.length > 0) {
+                trackRadios[0].checked = true;
+                reportState.track = trackRadios[0].value;
+            }
+
+            renderMembersList();
+            syncAllMirrors();
+        }
+
+        function updateTeamTypeBadge() {
+            const count = reportState.members.length;
+            const badge = document.getElementById('rep-team-type-badge');
+            const countLabel = document.getElementById('member-count-label');
+            const addBtn = document.getElementById('btn-add-member');
+
+            if (badge) {
+                badge.textContent = count === 1 ? '개인 (1명)' : `팀 (${count}명)`;
+                badge.className = count === 1
+                    ? 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700'
+                    : 'text-xs font-black px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700';
+            }
+            if (countLabel) {
+                countLabel.textContent = String(count);
+            }
+            if (addBtn) {
+                const isMax = count >= 4;
+                addBtn.disabled = isMax;
+                addBtn.classList.toggle('opacity-40', isMax);
+                addBtn.classList.toggle('cursor-not-allowed', isMax);
+            }
+        }
+
+        function renderMembersList() {
+            const container = document.getElementById('members-list');
+            if (!container) return;
+
+            container.innerHTML = '';
+            const count = reportState.members.length;
+
+            reportState.members.forEach((member, idx) => {
+                const card = document.createElement('div');
+                card.className = 'avoid-break rounded-2xl border border-emerald-200 bg-emerald-50/25 p-3.5 sm:p-4 flex flex-col gap-2.5';
+
+                const removeBtnHtml = count > 1
+                    ? `<button type="button" onclick="removeMemberCard(${idx})" class="no-print text-[11px] font-bold text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-2 py-0.5 rounded-lg transition-colors flex items-center gap-1"><i class="fa-solid fa-trash-can"></i> 삭제</button>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-200/70">
+                        <div class="flex flex-wrap items-center gap-2 flex-1">
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-black shrink-0">참여자 ${idx + 1}</span>
+                            <input type="text" value="${escapeHtml(member.studentId)}" placeholder="학번 (예: 20501)" class="report-input w-24 sm:w-28 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800" oninput="updateMemberField(${idx}, 'studentId', this.value)">
+                            <input type="text" value="${escapeHtml(member.name)}" placeholder="이름" class="report-input w-24 sm:w-28 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-black text-slate-900" oninput="updateMemberField(${idx}, 'name', this.value)">
+                            <input type="text" value="${escapeHtml(member.career)}" placeholder="희망 진로 (예: 환경공학 / AI)" class="report-input flex-1 min-w-[140px] px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-indigo-700" oninput="updateMemberField(${idx}, 'career', this.value)">
+                        </div>
+                        ${removeBtnHtml}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-600 mb-1">담당 심화 파트 (주제)</label>
+                            <input type="text" value="${escapeHtml(member.topic)}" placeholder="예: 급식 잔반 탄소 배출량 정량화" class="report-input w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800" oninput="updateMemberField(${idx}, 'topic', this.value)">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-600 mb-1">추가 조사 근거 · 출처 (교과/통계/설문)</label>
+                            <input type="text" value="${escapeHtml(member.evidence)}" placeholder="예: 환경부 배출계수(2025), 학급 설문(N=25)" class="report-input w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700" oninput="updateMemberField(${idx}, 'evidence', this.value)">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-600 mb-1">심화 탐구 내용 및 분석 결과</label>
+                        <textarea id="member-detail-${idx}" rows="3" class="report-textarea w-full p-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm leading-relaxed text-slate-800 resize-none" placeholder="본인이 직접 조사한 통계·개념·사례를 바탕으로 도출한 구체적 분석 결과를 작성하세요." oninput="updateMemberField(${idx}, 'detail', this.value); syncMirror(this);">${escapeHtml(member.detail)}</textarea>
+                        <div id="mirror-member-detail-${idx}" class="print-mirror w-full min-h-[52px] p-2 rounded-lg border border-slate-200 bg-white text-xs leading-relaxed text-slate-800">${escapeHtml(member.detail)}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateTeamTypeBadge();
+        }
+
+        function updateMemberField(idx, field, value) {
+            if (!reportState.members[idx]) return;
+            reportState.members[idx][field] = value;
+            saveReportState();
+        }
+
+        function addMemberCard() {
+            if (reportState.members.length >= 4) {
+                showToast('참여 인원은 최대 4명까지 구성할 수 있습니다.', 'error');
+                return;
+            }
+            syncStateFromDOM();
+            reportState.members.push(createEmptyMember());
+            saveReportState();
+            renderMembersList();
+            showToast(`참여자 ${reportState.members.length} 칸이 추가되었습니다.`, 'info');
+        }
+
+        function removeMemberCard(idx) {
+            if (reportState.members.length <= 1) {
+                showToast('최소 1명의 참여자가 필요합니다.', 'error');
+                return;
+            }
+            syncStateFromDOM();
+            reportState.members.splice(idx, 1);
+            saveReportState();
+            renderMembersList();
+            showToast('참여자 칸이 삭제되었습니다.', 'info');
+        }
+
+        /* =================================================================
+           6. 예시 보기, 빈 양식 초기화, 텍스트 복사
+           ================================================================= */
+        function fillSampleReport() {
+            reportState = {
+                date: '2026. 12. 21.',
+                track: '트랙 3: 탄소중립 × 진로 융합',
+                keywords: '#그린급식 #탄소정량화 #AI수요예측',
+                title: '교내 급식 잔반 데이터를 활용한 AI 수요 예측 기반 탄소 감축 모델 제안',
+                summary: '일회성 잔반 줄이기 캠페인의 한계를 넘어, 급식 잔반의 온실가스 배출량을 정량화하고 경량 AI 수요 예측과 자율배식·학급 리워드를 결합해 월 약 180kg CO₂eq 감축 모델을 설계함.',
+                review: '1차 탄소중립 프로젝트에서는 급식실 "잔반 줄이기" 캠페인 포스터를 제작·게시했으나, 실제 잔반 감소량을 수치로 검증하지 못했고 일회성 홍보에 그쳐 지속적인 참여 유인이 부족하다는 한계가 있었다.',
+                question: '교내 급식 잔반의 온실가스 배출량을 정량화하고, AI 기반 배식 수요 예측 및 학생 참여형 인센티브를 결합할 경우 학기당 실질적인 탄소 배출 감축 효과는 어느 정도인가?',
+                members: [
+                    {
+                        studentId: '20501',
+                        name: '강서연',
+                        career: '환경공학 / 기후정책',
+                        topic: '잔반 탄소 배출량 정량화 및 감축 시뮬레이션',
+                        evidence: '환경부 음식물류 폐기물 온실가스 배출계수(2025), 학교 영양교사 인터뷰',
+                        detail: '음식물 폐기물 1kg당 배출계수(1.7kg CO₂eq)를 적용해 교내 일평균 잔반 26kg(월 20일 기준 520kg)이 월 약 884kg CO₂eq를 배출함을 산출함. 영양교사 인터뷰를 통해 국·채소류 잔반 비중이 높음을 파악하고, 소량 자율배식대 확대와 학급 절감 리워드 도입 시 20% 감축(월 약 176.8kg CO₂eq)이 가능함을 도출함.'
+                    },
+                    {
+                        studentId: '20505',
+                        name: '김봄',
+                        career: '데이터사이언스 / AI',
+                        topic: '메뉴 선호도 설문 분석 및 AI 배식 수요 예측 설계',
+                        evidence: '2학년 5반 급식 선호도 미니 설문(N=25), 타교 스마트 잔반 스캐너 사례',
+                        detail: '학급 설문(N=25) 결과 잔반 원인 1위가 "배식량 과다(56%, 14명)"로 나타나 적정량 미스매치를 확인함. 식단표·날씨·시험일정 변수를 활용한 경량 회귀 예측 모델과 점심 전 QR 코드 사전 선호도·배식량 선택 UI 흐름을 설계함.'
+                    }
+                ],
+                conclusion: '단순 홍보 캠페인을 [1단계: 잔반·탄소량 실시간 시각화 → 2단계: QR 사전 응답 및 경량 AI 조리량 예측 → 3단계: 자율배식 및 학급 그린 리워드]의 3단계 데이터 기반 그린 급식 시스템으로 고도화함. 이를 통해 월 약 180kg CO₂eq의 지속 가능한 탄소 감축을 기대할 수 있음.',
+                reflection: '① 구호 중심 캠페인보다 정량 데이터와 현장 인터뷰가 정책 설득력의 핵심임을 체감함.\n② 실제 도입을 위해서는 조리 인력 여건, 당일 결석 인원 등 실무 변수 보완이 필요함을 알게 됨.\n③ 3학년 확률과 통계 회귀 분석과 연계해 실제 학기 누적 급식 데이터로 모델을 고도화하고 싶음.'
+            };
+
+            saveReportState();
+            renderReportForm();
+            showToast('수업 안내용 예시 보고서가 입력되었습니다!', 'success');
+        }
+
+        function openClearModal() {
+            const modal = document.getElementById('clear-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeClearModal() {
+            const modal = document.getElementById('clear-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmClearReport() {
+            const countSel = document.getElementById('blank-member-count');
+            const count = countSel ? Number(countSel.value) : 2;
+            reportState = createEmptyState(count);
+            saveReportState();
+            renderReportForm();
+            closeClearModal();
+            showToast(`${count}명 기준 빈 보고서 양식으로 초기화되었습니다.`, 'info');
+        }
+
+        function buildPlainReportText() {
+            syncStateFromDOM();
+            const memberLines = reportState.members.map((m, idx) => {
+                const who = [m.studentId, m.name].filter(Boolean).join(' ') || `참여자 ${idx + 1}`;
+                const career = m.career ? ` (희망 진로: ${m.career})` : '';
+                return [
+                    `[참여자 ${idx + 1}] ${who}${career}`,
+                    `- 담당 심화 파트: ${m.topic || '(미입력)'}`,
+                    `- 추가 근거·출처: ${m.evidence || '(미입력)'}`,
+                    `- 심화 분석 내용: ${m.detail || '(미입력)'}`
+                ].join('\n');
+            }).join('\n\n');
+
+            return [
+                `[2학년 5반 심화 탐구 보고서]`,
+                `• 작성일: ${reportState.date || '(미입력)'}`,
+                `• 선택 트랙: ${reportState.track || '(미선택)'}`,
+                `• 참여 형태: ${reportState.members.length === 1 ? '개인 (1명)' : `팀 (${reportState.members.length}명)`}`,
+                `• 핵심 키워드: ${reportState.keywords || '(미입력)'}`,
+                `• 심화 탐구 주제: ${reportState.title || '(미입력)'}`,
+                `• 핵심 한 줄 결론: ${reportState.summary || '(미입력)'}`,
+                '',
+                `Ⅰ. 기존 프로젝트 요약 및 한계점 진단`,
+                reportState.review || '(미입력)',
+                '',
+                `Ⅱ. 확장된 심화 탐구 질문`,
+                reportState.question || '(미입력)',
+                '',
+                `Ⅲ. 개인별 심화 탐구 내용 및 추가 근거`,
+                memberLines,
+                '',
+                `Ⅳ. 업그레이드된 최종 결론 및 실천 제언`,
+                reportState.conclusion || '(미입력)',
+                '',
+                `Ⅴ. 탐구 마무리 3줄 성찰`,
+                reportState.reflection || '(미입력)'
+            ].join('\n');
+        }
+
+        function copyReportText() {
+            const text = buildPlainReportText();
+            copyTextToClipboard(text, '심화 탐구 보고서 전체 텍스트가 복사되었습니다!');
+        }
+
+        /* =================================================================
+           7. 단축키 및 초기화
+           ================================================================= */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeClearModal();
+            }
+        });
+
+        window.onload = function () {
+            loadReportState();
+            renderReportForm();
+        };
+    </script>
+</body>
+</html>
